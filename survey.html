@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Community Wellness Survey</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: #f0f4f8;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .wrapper { width: 100%; max-width: 580px; }
+
+  .brand {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  .brand .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #6b7c93;
+    text-transform: uppercase;
+  }
+  .brand .logo span {
+    width: 28px; height: 28px;
+    background: #3b82f6;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 15px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.25rem 2rem;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  }
+
+  .card-header {
+    margin-bottom: 1.75rem;
+    padding-bottom: 1.25rem;
+    border-bottom: 1px solid #eef0f3;
+  }
+  .survey-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    background: #eff6ff;
+    color: #3b82f6;
+    padding: 3px 10px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+  }
+  .card-header h1 {
+    font-size: 21px;
+    font-weight: 600;
+    color: #1a202c;
+    margin-bottom: 6px;
+  }
+  .card-header p {
+    font-size: 13.5px;
+    color: #718096;
+    line-height: 1.65;
+  }
+
+  .progress-wrap { margin-bottom: 1.75rem; }
+  .progress-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #a0aec0;
+    margin-bottom: 6px;
+  }
+  .bar {
+    height: 5px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #3b82f6, #60a5fa);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .q-block { margin-bottom: 1.5rem; }
+  .q-label {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #2d3748;
+    margin-bottom: 10px;
+    line-height: 1.5;
+  }
+  .q-hint {
+    display: block;
+    font-size: 12px;
+    color: #a0aec0;
+    margin-top: -6px;
+    margin-bottom: 10px;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: #4a5568;
+    transition: border-color 0.15s, background 0.15s;
+    user-select: none;
+  }
+  .opt:hover { border-color: #93c5fd; background: #f0f7ff; }
+  .opt input[type=radio] { accent-color: #3b82f6; flex-shrink: 0; }
+  .opt.selected { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; }
+
+  .opts-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+  textarea, select, input[type=text] {
+    width: 100%;
+    padding: 10px 14px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #2d3748;
+    font-family: 'Inter', sans-serif;
+    background: #fafbfc;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  textarea:focus, select:focus, input:focus { border-color: #3b82f6; background: #fff; }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .emoji-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .emoji-btn {
+    flex: 1;
+    min-width: 60px;
+    padding: 10px 6px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: #fafbfc;
+    cursor: pointer;
+    font-size: 20px;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+  }
+  .emoji-btn span { display: block; font-size: 10px; color: #a0aec0; margin-top: 3px; font-family: 'Inter', sans-serif; }
+  .emoji-btn:hover { border-color: #93c5fd; background: #f0f7ff; transform: scale(1.05); }
+  .emoji-btn.selected { border-color: #3b82f6; background: #eff6ff; }
+
+  .scale-wrap { display: flex; flex-direction: column; gap: 6px; }
+  .scale-nums { display: flex; gap: 6px; }
+  .scale-num {
+    flex: 1;
+    height: 38px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 8px;
+    background: #fafbfc;
+    cursor: pointer;
+    font-size: 13px;
+    color: #718096;
+    transition: all 0.15s;
+    font-family: 'Inter', sans-serif;
+  }
+  .scale-num:hover { border-color: #93c5fd; color: #3b82f6; }
+  .scale-num.selected { border-color: #3b82f6; background: #eff6ff; color: #1d4ed8; font-weight: 600; }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11px; color: #a0aec0; }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #eef0f3;
+  }
+  .btn-back {
+    padding: 9px 18px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 10px;
+    background: transparent;
+    color: #718096;
+    font-size: 13.5px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { background: #f7fafc; border-color: #cbd5e0; }
+  .btn-back.hidden { visibility: hidden; pointer-events: none; }
+  .btn-next {
+    padding: 10px 26px;
+    background: #3b82f6;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-next:hover { background: #2563eb; }
+
+  .done-screen {
+    display: none;
+    text-align: center;
+    padding: 2.5rem 1rem;
+  }
+  .done-screen .big-emoji { font-size: 56px; margin-bottom: 1rem; }
+  .done-screen h2 { font-size: 22px; font-weight: 600; color: #1a202c; margin-bottom: 0.5rem; }
+  .done-screen p { font-size: 14px; color: #718096; line-height: 1.7; }
+
+  /* Modal */
+  .modal-bg {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(3px);
+    align-items: center;
+    justify-content: center;
+    z-index: 999;
+    padding: 1rem;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    padding: 2.5rem 2rem;
+    max-width: 380px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: popUp 0.4s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes popUp {
+    from { transform: scale(0.6) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  .modal .big { font-size: 52px; margin-bottom: 0.75rem; }
+  .modal h2 { font-size: 24px; font-weight: 600; color: #1a202c; margin-bottom: 0.75rem; }
+  .modal p { font-size: 14px; color: #718096; line-height: 1.7; margin-bottom: 1.75rem; }
+  .modal-btns { display: flex; flex-direction: column; gap: 10px; }
+  .btn-yes {
+    padding: 12px;
+    background: #ec4899;
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: background 0.15s;
+  }
+  .btn-yes:hover { background: #db2777; }
+  .btn-maybe {
+    padding: 11px;
+    background: transparent;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    color: #718096;
+    font-size: 14px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    width: 100%;
+  }
+  .btn-maybe.floating {
+    position: fixed;
+    width: 160px;
+    z-index: 99999;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.13);
+    transition: left 0.22s ease, top 0.22s ease;
+  }
+  .btn-maybe:hover { background: #f7fafc; }
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+  <div class="brand">
+    <div class="logo">
+      <span>📋</span>
+      Community Research Unit
+    </div>
+  </div>
+
+  <div class="card" id="mainCard">
+    <div class="card-header">
+      <span class="survey-tag">Quick Survey · 2 mins</span>
+      <h1>How's life treating you lately?</h1>
+      <p>We're doing a short study on everyday habits and lifestyle. No right or wrong answers — just be honest!</p>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span id="stepLabel">Step 1 of 5</span>
+        <span id="pctLabel">20%</span>
+      </div>
+      <div class="bar"><div class="bar-fill" id="barFill" style="width:20%"></div></div>
+    </div>
+
+    <!-- Section 1 -->
+    <div class="section active" id="s1">
+      <div class="q-block">
+        <label class="q-label">1. How would you describe your typical day?</label>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q1" value="a"> 🛋️ Pretty chill, mostly relaxing</label>
+          <label class="opt"><input type="radio" name="q1" value="b"> 🏃 Super busy, always on the go</label>
+          <label class="opt"><input type="radio" name="q1" value="c"> 📚 Productive but low-key</label>
+          <label class="opt"><input type="radio" name="q1" value="d"> 🎲 Honestly, it changes every day</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">2. What's the first thing you do when you wake up?</label>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q2" value="a"> 📱 Check my phone right away</label>
+          <label class="opt"><input type="radio" name="q2" value="b"> ☕ Make coffee or eat something</label>
+          <label class="opt"><input type="radio" name="q2" value="c"> 🧘 Praying</label>
+          <label class="opt"><input type="radio" name="q2" value="d"> 😴 Snooze a few more times</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 2 -->
+    <div class="section" id="s2">
+      <div class="q-block">
+        <label class="q-label">3. How often do you hang out with people?</label>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q3" value="a"> 😎 Almost every day</label>
+          <label class="opt"><input type="radio" name="q3" value="b"> 👋 A few times a week</label>
+          <label class="opt"><input type="radio" name="q3" value="c"> 🏠 Mostly on weekends</label>
+          <label class="opt"><input type="radio" name="q3" value="d"> 🌙 I'm a homebody tbh</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">4. Pick the vibe that matches your energy right now</label>
+        <div class="emoji-row" id="emojiRow">
+          <button class="emoji-btn" onclick="pickEmoji(this)">😴<span>Tired</span></button>
+          <button class="emoji-btn" onclick="pickEmoji(this)">😊<span>Happy</span></button>
+          <button class="emoji-btn" onclick="pickEmoji(this)">😤<span>Stressed</span></button>
+          <button class="emoji-btn" onclick="pickEmoji(this)">🥱<span>Bored</span></button>
+          <button class="emoji-btn" onclick="pickEmoji(this)">🔥<span>Motivated</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div class="section" id="s3">
+      <div class="q-block">
+        <label class="q-label">5. What do you usually do to unwind?</label>
+        <div class="opts-grid">
+          <label class="opt"><input type="radio" name="q5" value="a"> 🎮 Gaming</label>
+          <label class="opt"><input type="radio" name="q5" value="b"> 🎬 Netflix / shows</label>
+          <label class="opt"><input type="radio" name="q5" value="c"> 🎵 Music</label>
+          <label class="opt"><input type="radio" name="q5" value="d"> 🚶 Go for a walk</label>
+          <label class="opt"><input type="radio" name="q5" value="e"> 📖 Read or journal</label>
+          <label class="opt"><input type="radio" name="q5" value="f"> 💬 Talk to friends</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">6. How good are you at replying to messages?</label>
+        <div class="scale-wrap">
+          <div class="scale-nums" id="replyScale">
+            <button class="scale-num" onclick="pickScale('replyScale',this)">1</button>
+            <button class="scale-num" onclick="pickScale('replyScale',this)">2</button>
+            <button class="scale-num" onclick="pickScale('replyScale',this)">3</button>
+            <button class="scale-num" onclick="pickScale('replyScale',this)">4</button>
+            <button class="scale-num" onclick="pickScale('replyScale',this)">5</button>
+          </div>
+          <div class="scale-labels"><span>Terrible — left on seen 👀</span><span>Replies in seconds 💬</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 4 -->
+    <div class="section" id="s4">
+      <div class="q-block">
+        <label class="q-label">7. Your ideal weekend looks like...</label>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q7" value="a"> 🌄 Going somewhere new, exploring</label>
+          <label class="opt"><input type="radio" name="q7" value="b"> 🛋️ Staying in, zero plans</label>
+          <label class="opt"><input type="radio" name="q7" value="c"> 🍽️ Good food with good company</label>
+          <label class="opt"><input type="radio" name="q7" value="d"> 🎉 A party or some kind of event</label>
+        </div>
+      </div>
+      <div class="q-block">
+        <label class="q-label">8. How do you feel about meeting new people?</label>
+        <div class="options">
+          <label class="opt"><input type="radio" name="q8" value="a"> 🤩 I love it, the more the merrier</label>
+          <label class="opt"><input type="radio" name="q8" value="b"> 😊 It's fine, no big deal</label>
+          <label class="opt"><input type="radio" name="q8" value="c"> 😬 Takes me a bit to warm up</label>
+          <label class="opt"><input type="radio" name="q8" value="d"> 😅 Honestly kinda awkward for me</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 5 -->
+    <div class="section" id="s5">
+      <div class="q-block">
+        <label class="q-label">9. What's something you've been wanting to try lately?</label>
+        <span class="q-hint">Could be a hobby, a place, anything you've been curious about.</span>
+        <textarea placeholder="E.g. learning guitar, trying a new food, visiting a place..."></textarea>
+      </div>
+      <div class="q-block">
+        <label class="q-label">10. Last one — how happy are you with life right now?</label>
+        <div class="scale-wrap">
+          <div class="scale-nums" id="happyScale">
+            <button class="scale-num" onclick="pickScale('happyScale',this)">1</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">2</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">3</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">4</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">5</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">6</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">7</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">8</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">9</button>
+            <button class="scale-num" onclick="pickScale('happyScale',this)">10</button>
+          </div>
+          <div class="scale-labels"><span>Could be better 😔</span><span>Living the dream ✨</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Done -->
+    <div class="done-screen" id="doneScreen">
+      <div class="big-emoji" id="doneEmoji">🎉</div>
+      <h2 id="doneTitle">Thank you!</h2>
+      <p id="doneMsg">Your response has been recorded. We appreciate your time!</p>
+    </div>
+
+    <div class="nav" id="navRow">
+      <button class="btn-back hidden" id="btnBack" onclick="goBack()">← Back</button>
+      <button class="btn-next" id="btnNext" onclick="goNext()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="big">💌</div>
+    <h2>Can I court you?</h2>
+    <p>Okay real talk — the survey was just an excuse Thrish HAHAHAHAHHAH. I actually wanted to talk to you personal pero naka uli man kag sayo HAHAHAHAH. Sooo... i build this to ask you this HAHAHAHHAH.  what do you say? if No close the tab and send me a NO message don't worry HAHAHHAHAHA😅</p>
+    <div class="modal-btns">
+      <button class="btn-yes" onclick="answerYes()">Yes, I'd like that 🥰</button>
+      <button class="btn-maybe" id="btnMaybe" onmouseenter="runAway()" onclick="runAway()">Maybe next time 😅</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let page = 1;
+  const total = 5;
+
+  function updateUI() {
+    for (let i = 1; i <= total; i++) {
+      document.getElementById('s' + i).classList.toggle('active', i === page);
+    }
+    const pct = Math.round((page / total) * 100);
+    document.getElementById('barFill').style.width = pct + '%';
+    document.getElementById('stepLabel').textContent = 'Step ' + page + ' of ' + total;
+    document.getElementById('pctLabel').textContent = pct + '%';
+    document.getElementById('btnBack').classList.toggle('hidden', page === 1);
+    document.getElementById('btnNext').textContent = page === total ? 'Submit ✓' : 'Next →';
+  }
+
+  function goNext() {
+    if (page < total) {
+      page++;
+      updateUI();
+    } else {
+      submitSurvey();
+    }
+  }
+
+  function goBack() {
+    if (page > 1) { page--; updateUI(); }
+  }
+
+  function submitSurvey() {
+    document.getElementById('s5').classList.remove('active');
+    document.getElementById('doneScreen').style.display = 'block';
+    document.getElementById('navRow').style.display = 'none';
+    document.getElementById('barFill').style.width = '100%';
+    document.getElementById('stepLabel').textContent = 'Complete!';
+    document.getElementById('pctLabel').textContent = '100%';
+    setTimeout(() => {
+      document.getElementById('modalBg').classList.add('open');
+      setTimeout(placeMaybeBtn, 50);
+    }, 900);
+  }
+
+  function pickEmoji(btn) {
+    document.querySelectorAll('#emojiRow .emoji-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function pickScale(id, btn) {
+    document.querySelectorAll('#' + id + ' .scale-num').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+  }
+
+  function answerYes() {
+    document.getElementById('modalBg').classList.remove('open');
+    document.getElementById('btnMaybe').style.display = 'none';
+    document.getElementById('doneEmoji').textContent = '🥰';
+    document.getElementById('doneTitle').textContent = 'You said yes!';
+    document.getElementById('doneMsg').textContent = 'Thank you Thrish HAHAHAHAH I will do my very best to show you that Im a worth it man for you. Nag pray ko kay Lord ganina na hatagan ko niyag sign sadly walay sign but i think ang iyang g hatag is a opportunity na ma hatag nako ni sa imo HAHAHHAAHha. bitaw take a screenshot and send this to me kay wala ni naka live dli nako ma kita imong answer HAHAHAHAH. thats it sorry dli ko kabalo mo buhat ug love letter HAHAHHAHAHAHA💕';
+  }
+
+  const funnyLabels = [
+    "Nope! 😂", "Lyca Run! 🏃", "Nuh-uh! 😜", "Catch me! 😆",
+    "Try again! 😝", "Not today! 🙈", "Hehe nope~", "Too slow Thrish! 💨",
+    "Zoom! 🚀", "Nice try Lyca! 🤭", "Bye bye! 👋"
+  ];
+  let escapeCount = 0;
+  let btnPlaced = false;
+
+  function placeMaybeBtn() {
+    // Button stays in normal flow until first interaction
+    btnPlaced = true;
+  }
+
+  function ejectMaybeBtn() {
+    if (!btnPlaced) return;
+    const btn = document.getElementById('btnMaybe');
+    if (btn.classList.contains('floating')) return; // already ejected
+    // Snapshot its current screen position before making it fixed
+    const rect = btn.getBoundingClientRect();
+    btn.classList.add('floating');
+    btn.style.left = rect.left + 'px';
+    btn.style.top = rect.top + 'px';
+    // Slight delay so the fixed positioning snaps in before we animate away
+    setTimeout(() => moveAway(btn), 30);
+  }
+
+  function moveAway(btn) {
+    escapeCount++;
+    btn.textContent = funnyLabels[escapeCount % funnyLabels.length];
+    const margin = 10;
+    const bw = btn.offsetWidth || 160;
+    const bh = btn.offsetHeight || 44;
+    const maxX = window.innerWidth - bw - margin;
+    const maxY = window.innerHeight - bh - margin;
+    const curX = parseFloat(btn.style.left) || window.innerWidth / 2;
+    const curY = parseFloat(btn.style.top) || window.innerHeight / 2;
+    let nx, ny, tries = 0;
+    do {
+      nx = margin + Math.random() * maxX;
+      ny = margin + Math.random() * maxY;
+      tries++;
+    } while (tries < 25 && Math.hypot(nx - curX, ny - curY) < 160);
+    btn.style.left = nx + 'px';
+    btn.style.top = ny + 'px';
+  }
+
+  function runAway() {
+    const btn = document.getElementById('btnMaybe');
+    if (!btn.classList.contains('floating')) {
+      ejectMaybeBtn();
+    } else {
+      moveAway(btn);
+    }
+  }
+
+  function answerMaybe() { runAway(); }
+
+  // Highlight selected radio options
+  document.addEventListener('change', function(e) {
+    if (e.target.type === 'radio') {
+      const name = e.target.name;
+      document.querySelectorAll('input[name="' + name + '"]').forEach(r => {
+        r.closest('.opt').classList.toggle('selected', r.checked);
+      });
+    }
+  });
+</script>
+</body>
+</html>
